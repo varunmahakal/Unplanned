@@ -1,0 +1,200 @@
+import {Analytics, getShopAnalytics, useNonce} from '@shopify/hydrogen';
+import {
+  Outlet,
+  useRouteError,
+  isRouteErrorResponse,
+  type ShouldRevalidateFunction,
+  Links,
+  Meta,
+  Scripts,
+  ScrollRestoration,
+  useRouteLoaderData,
+} from 'react-router';
+import type {Route} from './+types/root';
+import favicon from '~/assets/favicon.svg';
+import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
+import resetStyles from '~/styles/reset.css?url';
+import appStyles from '~/styles/app.css?url';
+import {PageLayout} from './components/PageLayout';
+import {CustomCursor} from './components/ui/CustomCursor';
+import {CookieConsent} from './components/ui/CookieConsent';
+import {WhatsAppButton} from './components/ui/WhatsAppButton';
+
+export type RootLoader = typeof loader;
+
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  formMethod,
+  currentUrl,
+  nextUrl,
+}) => {
+  if (formMethod && formMethod !== 'GET') return true;
+  if (currentUrl.toString() === nextUrl.toString()) return true;
+  return false;
+};
+
+export function links() {
+  return [
+    // Shopify CDN preconnect
+    {rel: 'preconnect', href: 'https://cdn.shopify.com'},
+    {rel: 'preconnect', href: 'https://shop.app'},
+    // Google Fonts preconnect
+    {rel: 'preconnect', href: 'https://fonts.googleapis.com'},
+    {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous'},
+    // Load DM Mono + Bebas Neue from Google Fonts
+    {
+      rel: 'stylesheet',
+      href: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap',
+    },
+    {rel: 'icon', type: 'image/svg+xml', href: favicon},
+  ];
+}
+
+export async function loader(args: Route.LoaderArgs) {
+  const deferredData = loadDeferredData(args);
+  const criticalData = await loadCriticalData(args);
+  const {storefront, env} = args.context;
+
+  return {
+    ...deferredData,
+    ...criticalData,
+    publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
+    gtmId: env.PUBLIC_GTM_ID,
+    whatsappNumber: env.PUBLIC_WHATSAPP_NUMBER,
+    shop: getShopAnalytics({
+      storefront,
+      publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
+    }),
+    consent: {
+      checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN,
+      storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
+      withPrivacyBanner: false,
+      country: args.context.storefront.i18n.country,
+      language: args.context.storefront.i18n.language,
+    },
+  };
+}
+
+async function loadCriticalData({context}: Route.LoaderArgs) {
+  const {storefront} = context;
+  const [header] = await Promise.all([
+    storefront.query(HEADER_QUERY, {
+      cache: storefront.CacheLong(),
+      variables: {headerMenuHandle: 'main-menu'},
+    }),
+  ]);
+  return {header};
+}
+
+function loadDeferredData({context}: Route.LoaderArgs) {
+  const {storefront, customerAccount, cart} = context;
+  const footer = storefront
+    .query(FOOTER_QUERY, {
+      cache: storefront.CacheLong(),
+      variables: {footerMenuHandle: 'footer'},
+    })
+    .catch((error: Error) => {
+      console.error(error);
+      return null;
+    });
+  return {
+    cart: cart.get(),
+    isLoggedIn: customerAccount.isLoggedIn(),
+    footer,
+  };
+}
+
+export function Layout({children}: {children?: React.ReactNode}) {
+  const nonce = useNonce();
+  const data = useRouteLoaderData<RootLoader>('root');
+  const gtmId = data?.gtmId;
+
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <link rel="stylesheet" href={resetStyles} />
+        <link rel="stylesheet" href={appStyles} />
+        <Meta />
+        <Links />
+        {/* GTM — injected only after cookie consent via CookieConsent component */}
+        {gtmId && (
+          <script
+            nonce={nonce}
+            dangerouslySetInnerHTML={{
+              __html: `
+                window._gtmId = "${gtmId}";
+                window.dataLayer = window.dataLayer || [];
+              `,
+            }}
+          />
+        )}
+      </head>
+      <body>
+        {/* GTM noscript fallback */}
+        {gtmId && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+              height="0"
+              width="0"
+              style={{display: 'none', visibility: 'hidden'}}
+            />
+          </noscript>
+        )}
+
+        {/* Custom cursor — hidden on touch devices via CSS */}
+        <CustomCursor />
+
+        {children}
+
+        <ScrollRestoration nonce={nonce} />
+        <Scripts nonce={nonce} />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  const data = useRouteLoaderData<RootLoader>('root');
+
+  if (!data) {
+    return <Outlet />;
+  }
+
+  return (
+    <Analytics.Provider
+      cart={data.cart}
+      shop={data.shop}
+      consent={data.consent}
+    >
+      <PageLayout {...data}>
+        <Outlet />
+      </PageLayout>
+      {/* Floating helpers — rendered outside PageLayout so they're always on top */}
+      <WhatsAppButton phoneNumber={data.whatsappNumber} />
+      <CookieConsent gtmId={data.gtmId} />
+    </Analytics.Provider>
+  );
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError();
+  let errorMessage = 'Unknown error';
+  let errorStatus = 500;
+
+  if (isRouteErrorResponse(error)) {
+    errorMessage = error?.data?.message ?? error.data;
+    errorStatus = error.status;
+  } else if (error instanceof Error) {
+    errorMessage = error.message;
+  }
+
+  return (
+    <div style={{padding: '2rem', textAlign: 'center', color: '#f0ede6', background: '#080808', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
+      <h1 style={{fontFamily: 'Bebas Neue, sans-serif', fontSize: '4rem', letterSpacing: '0.1em', color: '#e8ff00'}}>{errorStatus}</h1>
+      <p style={{fontFamily: 'DM Mono, monospace', fontSize: '0.85rem', color: '#6b6b6b', marginTop: '1rem'}}>{errorMessage}</p>
+      <a href="/" style={{marginTop: '2rem', color: '#e8ff00', textDecoration: 'underline', fontFamily: 'DM Mono, monospace', fontSize: '0.75rem', letterSpacing: '0.1em'}}>← GO HOME</a>
+    </div>
+  );
+}
