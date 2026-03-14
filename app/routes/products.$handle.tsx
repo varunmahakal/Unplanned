@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState, useEffect, useCallback} from 'react';
 import {useLoaderData, Link} from 'react-router';
 import {
   getSelectedProductOptions,
@@ -61,6 +61,44 @@ export default function ProductPage() {
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [openAccordion, setOpenAccordion] = useState<string | null>('description');
   const isAvailable = selectedVariant?.availableForSale ?? false;
+
+  // GA4: fire view_item whenever the selected variant changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || !(window as any).dataLayer) return;
+    (window as any).dataLayer.push({
+      event: 'view_item',
+      ecommerce: {
+        currency: selectedVariant?.price?.currencyCode || 'INR',
+        value: parseFloat(selectedVariant?.price?.amount || '0'),
+        items: [{
+          item_id: product.id,
+          item_name: product.title,
+          item_variant: selectedVariant?.title,
+          price: parseFloat(selectedVariant?.price?.amount || '0'),
+          quantity: 1,
+        }],
+      },
+    });
+  }, [selectedVariant?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // GA4: add_to_cart handler
+  const handleAddToCart = useCallback(() => {
+    if (typeof window === 'undefined' || !(window as any).dataLayer) return;
+    (window as any).dataLayer.push({
+      event: 'add_to_cart',
+      ecommerce: {
+        currency: selectedVariant?.price?.currencyCode || 'INR',
+        value: parseFloat(selectedVariant?.price?.amount || '0'),
+        items: [{
+          item_id: product.id,
+          item_name: product.title,
+          item_variant: selectedVariant?.title,
+          price: parseFloat(selectedVariant?.price?.amount || '0'),
+          quantity: 1,
+        }],
+      },
+    });
+  }, [product.id, product.title, selectedVariant?.id, selectedVariant?.price, selectedVariant?.title]);
 
   // Show featured image + additional images
   const allImages = images.length > 0 ? images : (selectedVariant?.image ? [selectedVariant.image] : []);
@@ -226,6 +264,7 @@ export default function ProductPage() {
             <AddToCartButton
               disabled={!isAvailable}
               lines={isAvailable ? [{merchandiseId: selectedVariant.id, quantity: 1}] : []}
+              onClick={handleAddToCart}
               style={{
                 width: '100%', background: isAvailable ? 'var(--accent)' : 'var(--border)',
                 color: isAvailable ? '#000' : 'var(--fg-muted)',

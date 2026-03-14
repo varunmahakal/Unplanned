@@ -11,6 +11,18 @@ export default function OrderSuccess() {
   const orderId = searchParams.get('orderId') || '';
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // GA4: fire purchase event once on mount
+  useEffect(() => {
+    if (typeof window === 'undefined' || !(window as any).dataLayer || !orderId) return;
+    (window as any).dataLayer.push({
+      event: 'purchase',
+      ecommerce: {
+        transaction_id: orderId,
+        currency: 'INR',
+      },
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Canvas confetti animation — extracted from files/order-success.html
   useEffect(() => {
     const canvas = canvasRef.current;

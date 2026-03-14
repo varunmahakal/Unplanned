@@ -60,6 +60,9 @@ export async function loader(args: Route.LoaderArgs) {
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     gtmId: env.PUBLIC_GTM_ID,
     whatsappNumber: env.PUBLIC_WHATSAPP_NUMBER,
+    publicEnv: {
+      PUBLIC_RAZORPAY_KEY_ID: env.PUBLIC_RAZORPAY_KEY_ID ?? '',
+    },
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
@@ -107,6 +110,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
   const data = useRouteLoaderData<RootLoader>('root');
   const gtmId = data?.gtmId;
+  const publicEnv = data?.publicEnv;
 
   return (
     <html lang="en">
@@ -117,6 +121,15 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <link rel="stylesheet" href={appStyles} />
         <Meta />
         <Links />
+        {/* Public env vars exposed to client JS */}
+        {publicEnv && (
+          <script
+            nonce={nonce}
+            dangerouslySetInnerHTML={{
+              __html: `window.__ENV = ${JSON.stringify(publicEnv)};`,
+            }}
+          />
+        )}
         {/* GTM — injected only after cookie consent via CookieConsent component */}
         {gtmId && (
           <script

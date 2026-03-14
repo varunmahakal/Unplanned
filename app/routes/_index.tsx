@@ -1,5 +1,5 @@
 import {Await, useLoaderData, Link} from 'react-router';
-import {Suspense, useEffect, useRef} from 'react';
+import {Suspense, useEffect, useRef, useState} from 'react';
 import {Image, Money} from '@shopify/hydrogen';
 import type {Route} from './+types/_index';
 import {MockShopNotice} from '~/components/MockShopNotice';
@@ -337,11 +337,35 @@ function ProductCard({product}: {product: any}) {
 
 /* ── Newsletter ────────────────────────────────────────────────────────────── */
 function NewsletterSection() {
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = new FormData(e.currentTarget).get('email') as string;
-    console.info('Newsletter signup:', email);
-    e.currentTarget.reset();
+    const form = e.currentTarget;
+    const email = (new FormData(form).get('email') as string).trim();
+    if (!email) return;
+
+    setStatus('loading');
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email}),
+      });
+      if (res.ok) {
+        setStatus('success');
+        setMessage("You're in. Drops coming to your inbox.");
+        form.reset();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setStatus('error');
+        setMessage((data as any)?.error || 'Something went wrong. Try again.');
+      }
+    } catch {
+      setStatus('error');
+      setMessage('Connection error. Please try again.');
+    }
   }
 
   return (
@@ -385,35 +409,54 @@ function NewsletterSection() {
       >
         Be first to know when new pieces drop. No spam, just drops.
       </p>
-      <form
-        onSubmit={handleSubmit}
-        style={{display: 'flex', maxWidth: '400px', margin: '0 auto'}}
-      >
-        <input
-          type="email"
-          name="email"
-          required
-          placeholder="your@email.com"
-          style={{
-            flex: 1,
-            background: 'var(--card)',
-            border: '1px solid var(--border)',
-            borderRight: 'none',
-            color: 'var(--fg)',
-            padding: '14px 16px',
-            fontFamily: 'DM Mono, monospace',
-            fontSize: '0.8rem',
-            outline: 'none',
-          }}
-        />
-        <button
-          type="submit"
-          className="btn-accent"
-          style={{width: 'auto', padding: '14px 24px', flexShrink: 0}}
-        >
-          Join
-        </button>
-      </form>
+
+      {status === 'success' ? (
+        <div style={{maxWidth: '400px', margin: '0 auto', padding: '16px', border: '1px solid var(--accent)', background: 'rgba(232,255,0,0.05)'}}>
+          <p style={{fontFamily: 'DM Mono', fontSize: '0.75rem', color: 'var(--accent)', letterSpacing: '0.05em'}}>
+            ✓ {message}
+          </p>
+        </div>
+      ) : (
+        <>
+          <form
+            onSubmit={handleSubmit}
+            style={{display: 'flex', maxWidth: '400px', margin: '0 auto'}}
+          >
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="your@email.com"
+              disabled={status === 'loading'}
+              style={{
+                flex: 1,
+                background: 'var(--card)',
+                border: '1px solid var(--border)',
+                borderRight: 'none',
+                color: 'var(--fg)',
+                padding: '14px 16px',
+                fontFamily: 'DM Mono, monospace',
+                fontSize: '0.8rem',
+                outline: 'none',
+                opacity: status === 'loading' ? 0.6 : 1,
+              }}
+            />
+            <button
+              type="submit"
+              className="btn-accent"
+              disabled={status === 'loading'}
+              style={{width: 'auto', padding: '14px 24px', flexShrink: 0, opacity: status === 'loading' ? 0.6 : 1}}
+            >
+              {status === 'loading' ? '...' : 'Join'}
+            </button>
+          </form>
+          {status === 'error' && (
+            <p style={{fontFamily: 'DM Mono', fontSize: '0.7rem', color: '#ff4444', marginTop: '12px', letterSpacing: '0.05em'}}>
+              {message}
+            </p>
+          )}
+        </>
+      )}
     </section>
   );
 }
