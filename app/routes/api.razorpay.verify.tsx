@@ -1,4 +1,3 @@
-import {createHmac} from 'node:crypto';
 import type {ActionFunctionArgs} from 'react-router';
 import {createShopifyOrder} from '~/lib/shopify/admin';
 
@@ -33,6 +32,25 @@ interface VerifyPayload {
 }
 
 /**
+ * Edge-compatible HMAC-SHA256 using the Web Crypto API (available in all Workers/Oxygen runtimes).
+ * Replaces node:crypto createHmac which is not available in Cloudflare Workers without nodejs_compat.
+ */
+async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    {name: 'HMAC', hash: 'SHA-256'},
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/**
  * Resource route: POST /api/razorpay/verify
  *
  * 1. Verifies Razorpay HMAC signature (proves payment was not tampered with)
@@ -61,9 +79,10 @@ export async function action({request, context}: ActionFunctionArgs) {
 
     // ── Step 1: Verify HMAC signature ──────────────────────────────────────
     // Razorpay signs the payment with: HMAC_SHA256(order_id + "|" + payment_id, key_secret)
-    const expectedSignature = createHmac('sha256', env.PRIVATE_RAZORPAY_KEY_SECRET)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest('hex');
+    const expectedSignature = await hmacSha256Hex(
+      env.PRIVATE_RAZORPAY_KEY_SECRET,
+      `${razorpay_order_id}|${razorpay_payment_id}`,
+    );
 
     if (expectedSignature !== razorpay_signature) {
       console.error('[Razorpay] Signature mismatch — possible payment tampering');
