@@ -34,12 +34,15 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 
 export function links() {
   return [
+    // ── Reset + app styles (must come first so design tokens are defined) ──
+    {rel: 'stylesheet', href: resetStyles},
+    {rel: 'stylesheet', href: appStyles},
     // Shopify CDN preconnect
     {rel: 'preconnect', href: 'https://cdn.shopify.com'},
     {rel: 'preconnect', href: 'https://shop.app'},
     // Google Fonts preconnect
     {rel: 'preconnect', href: 'https://fonts.googleapis.com'},
-    {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous'},
+    {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' as const},
     // Load DM Mono + Bebas Neue from Google Fonts
     {
       rel: 'stylesheet',
@@ -117,8 +120,6 @@ export function Layout({children}: {children?: React.ReactNode}) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <link rel="stylesheet" href={resetStyles} />
-        <link rel="stylesheet" href={appStyles} />
         <Meta />
         <Links />
         {/* Public env vars exposed to client JS */}
