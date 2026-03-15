@@ -194,6 +194,7 @@ function CollectionProductCard({product, index}: {product: any; index: number}) 
       className="product-card"
       style={{position: 'relative', overflow: 'hidden', cursor: 'pointer'}}
     >
+      {/* Image area — click navigates to product */}
       <Link to={`/products/${product.handle}`} style={{display: 'block', textDecoration: 'none'}}>
         <div style={{position: 'relative', aspectRatio: '3/4', overflow: 'hidden', background: 'var(--card)'}}>
           {img ? (
@@ -209,9 +210,7 @@ function CollectionProductCard({product, index}: {product: any; index: number}) 
               <span style={{fontFamily: 'Bebas Neue', fontSize: '3rem', color: '#1e1e1e'}}>{product.title}</span>
             </div>
           )}
-          {/* Gradient overlay */}
-          <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,8,8,.85) 0%, transparent 55%)', zIndex: 1}} />
-          {/* Tags */}
+          {/* Badges */}
           {!isAvailable && (
             <div style={{position: 'absolute', top: '14px', left: '14px', zIndex: 2, background: 'var(--border)', color: 'var(--fg-muted)', fontFamily: 'DM Mono', fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', padding: '4px 10px'}}>
               Sold Out
@@ -222,22 +221,37 @@ function CollectionProductCard({product, index}: {product: any; index: number}) 
               New
             </div>
           )}
-
-          {/* Hover product info */}
-          <div className="collection-card-info" style={{position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 2, padding: '20px', transform: 'translateY(52px)', transition: 'transform 0.35s cubic-bezier(.25,.46,.45,.94)'}}>
-            <div style={{fontFamily: 'Bebas Neue', fontSize: '1.2rem', letterSpacing: '0.08em', color: 'var(--fg)', marginBottom: '4px'}}>
-              {product.title}
-            </div>
-            <div style={{fontFamily: 'DM Mono', fontSize: '0.7rem', color: 'var(--fg-muted)', marginBottom: '10px'}}>
-              <Money data={price} />
-            </div>
-          </div>
         </div>
       </Link>
 
-      {/* Add to Cart (outside link) */}
-      {isAvailable && firstVariant && (
-        <div className="collection-card-atc" style={{position: 'absolute', bottom: '20px', left: '20px', right: '20px', zIndex: 3, opacity: 0, transform: 'translateY(6px)', transition: 'opacity 0.25s 0.05s, transform 0.25s 0.05s'}}>
+      {/* Hover panel — slides up from below the card.
+          Outside <Link> so the ATC button does NOT trigger navigation. */}
+      <div
+        className="collection-card-panel"
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 3,
+          padding: '14px 16px 16px',
+          background: 'linear-gradient(to top, rgba(8,8,8,0.97) 0%, rgba(8,8,8,0.85) 100%)',
+          transform: 'translateY(100%)',
+          transition: 'transform 0.35s cubic-bezier(.25,.46,.45,.94)',
+        }}
+      >
+        {/* Title + price — linked to product */}
+        <Link to={`/products/${product.handle}`} style={{display: 'block', textDecoration: 'none', marginBottom: '10px'}}>
+          <div style={{fontFamily: 'Bebas Neue', fontSize: '1.15rem', letterSpacing: '0.08em', color: 'var(--fg)', marginBottom: '3px'}}>
+            {product.title}
+          </div>
+          <div style={{fontFamily: 'DM Mono', fontSize: '0.7rem', color: 'var(--fg-muted)'}}>
+            <Money data={price} />
+          </div>
+        </Link>
+
+        {/* ATC button */}
+        {isAvailable && firstVariant ? (
           <AddToCartButton
             disabled={!isAvailable}
             lines={[{merchandiseId: firstVariant.id, quantity: 1}]}
@@ -249,13 +263,16 @@ function CollectionProductCard({product, index}: {product: any; index: number}) 
           >
             Add to Bag
           </AddToCartButton>
-        </div>
-      )}
+        ) : (
+          <div style={{width: '100%', padding: '10px 0', fontFamily: 'DM Mono', fontSize: '0.65rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--fg-muted)', textAlign: 'center'}}>
+            Sold Out
+          </div>
+        )}
+      </div>
 
       <style>{`
         .product-card:hover .collection-card-img { transform: scale(1.05); filter: saturate(.55) contrast(1.1) !important; }
-        .product-card:hover .collection-card-info { transform: translateY(0) !important; }
-        .product-card:hover .collection-card-atc { opacity: 1 !important; transform: translateY(0) !important; }
+        .product-card:hover .collection-card-panel { transform: translateY(0) !important; }
       `}</style>
     </div>
   );
