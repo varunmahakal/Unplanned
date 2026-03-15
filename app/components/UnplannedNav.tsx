@@ -70,15 +70,27 @@ export function UnplannedNav({cart, header, publicStoreDomain}: UnplannedNavProp
 }
 
 function CartButton({cart}: {cart: UnplannedNavProps['cart']}) {
-  const {open} = useAside();
+  const {open, type, close} = useAside();
+  const isCartOpen = type === 'cart';
 
   return (
-    <Suspense fallback={<CartBtnInner count={0} onClick={() => open('cart')} />}>
+    <Suspense
+      fallback={
+        <CartBtnInner
+          count={0}
+          onClick={() => open('cart')}
+          isCartOpen={false}
+          onClose={close}
+        />
+      }
+    >
       <Await resolve={cart}>
         {(resolvedCart) => (
           <CartBtnInner
             count={resolvedCart?.totalQuantity ?? 0}
             onClick={() => open('cart')}
+            isCartOpen={isCartOpen}
+            onClose={close}
           />
         )}
       </Await>
@@ -86,19 +98,52 @@ function CartButton({cart}: {cart: UnplannedNavProps['cart']}) {
   );
 }
 
-function CartBtnInner({count, onClick}: {count: number; onClick: () => void}) {
+function CartBtnInner({
+  count,
+  onClick,
+  isCartOpen,
+  onClose,
+}: {
+  count: number;
+  onClick: () => void;
+  isCartOpen: boolean;
+  onClose: () => void;
+}) {
+  if (isCartOpen) {
+    return (
+      <button
+        className="nav-cart-btn"
+        onClick={onClose}
+        aria-label="Close cart"
+        style={{fontSize: '1.4rem', lineHeight: 1, letterSpacing: 0}}
+      >
+        &times;
+      </button>
+    );
+  }
+
   return (
-    <button className="nav-cart-btn" onClick={onClick} aria-label={`Cart — ${count} items`}>
+    <button
+      className="nav-cart-btn"
+      onClick={onClick}
+      aria-label={`Cart — ${count} items`}
+    >
       {/* Bag icon */}
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
         <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
         <line x1="3" y1="6" x2="21" y2="6" />
         <path d="M16 10a4 4 0 01-8 0" />
       </svg>
       <span>Bag</span>
-      {count > 0 && (
-        <span className="nav-cart-count">{count}</span>
-      )}
+      {count > 0 && <span className="nav-cart-count">{count}</span>}
     </button>
   );
 }
