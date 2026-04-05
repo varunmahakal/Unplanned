@@ -58,7 +58,7 @@ export default function Homepage() {
               padding: '60px 40px',
               textAlign: 'center',
               color: 'var(--fg-muted)',
-              fontFamily: 'DM Mono',
+              fontFamily: 'Poppins, system-ui, sans-serif',
               fontSize: '0.8rem',
             }}
           >
@@ -122,58 +122,64 @@ function HeroSection() {
         padding: '80px 40px',
       }}
     >
-      <div ref={ref} className="reveal" style={{maxWidth: '700px'}}>
+      <div ref={ref} className="reveal" style={{maxWidth: '720px'}}>
         <p
           style={{
-            fontFamily: 'DM Mono, monospace',
-            fontSize: '0.7rem',
-            letterSpacing: '0.2em',
+            fontFamily: 'Poppins, system-ui, sans-serif',
+            fontSize: '0.65rem',
+            fontWeight: 500,
+            letterSpacing: '0.22em',
             color: 'var(--fg-muted)',
             textTransform: 'uppercase',
-            marginBottom: '24px',
+            marginBottom: '28px',
           }}
         >
-          Collection 001 — Available Now
+          collection 001 — available now
         </p>
         <h1
           style={{
-            fontFamily: 'Bebas Neue, sans-serif',
-            fontSize: 'clamp(4rem, 10vw, 8rem)',
-            lineHeight: '0.95',
+            fontFamily: 'Lora, Georgia, serif',
+            fontSize: 'clamp(3rem, 9vw, 7rem)',
+            fontWeight: 400,
+            lineHeight: '1.05',
             color: 'var(--fg)',
             marginBottom: '32px',
+            fontStyle: 'normal',
           }}
         >
-          DRESS
+          nothing here
           <br />
-          <span style={{color: 'var(--accent)'}}>UN</span>PLANNED
+          <em style={{fontStyle: 'italic'}}>was scheduled.</em>
         </h1>
         <p
           style={{
             color: 'var(--fg-muted)',
-            fontSize: '0.85rem',
-            lineHeight: '1.8',
-            marginBottom: '40px',
-            maxWidth: '400px',
+            fontFamily: 'Poppins, system-ui, sans-serif',
+            fontWeight: 300,
+            fontSize: '0.9rem',
+            lineHeight: '1.9',
+            marginBottom: '48px',
+            maxWidth: '380px',
           }}
         >
-          Heavy fabrics. Raw silhouettes. Built to last. Limited pieces — once
-          it&apos;s gone, it&apos;s gone.
+          Heavy fabrics. Raw cuts. Built to last.
+          <br />
+          Once it&apos;s gone — it&apos;s gone.
         </p>
-        <div style={{display: 'flex', gap: '16px', flexWrap: 'wrap'}}>
+        <div style={{display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center'}}>
           <Link
             to="/collections/all"
             className="btn-accent"
-            style={{width: 'auto', padding: '16px 40px', fontSize: '0.85rem'}}
+            style={{padding: '14px 40px'}}
           >
-            Shop Collection
+            shop collection
           </Link>
           <Link
             to="/our-story"
             className="btn-outline"
-            style={{padding: '16px 32px'}}
+            style={{padding: '14px 32px'}}
           >
-            Our Story
+            our story
           </Link>
         </div>
       </div>
@@ -199,7 +205,7 @@ function FeaturedCollection({collection}: {collection: any}) {
         <div>
           <p
             style={{
-              fontFamily: 'DM Mono',
+              fontFamily: 'Poppins, system-ui, sans-serif',
               fontSize: '0.65rem',
               letterSpacing: '0.2em',
               color: 'var(--fg-muted)',
@@ -211,7 +217,7 @@ function FeaturedCollection({collection}: {collection: any}) {
           </p>
           <h2
             style={{
-              fontFamily: 'Bebas Neue',
+              fontFamily: 'Lora, Georgia, serif',
               fontSize: '2.5rem',
               color: 'var(--fg)',
             }}
@@ -222,7 +228,7 @@ function FeaturedCollection({collection}: {collection: any}) {
         <Link
           to={`/collections/${collection.handle}`}
           style={{
-            fontFamily: 'DM Mono',
+            fontFamily: 'Poppins, system-ui, sans-serif',
             fontSize: '0.7rem',
             letterSpacing: '0.15em',
             textTransform: 'uppercase',
@@ -251,7 +257,7 @@ function RecommendedProducts({products}: {products: any}) {
       <div className="container" style={{marginBottom: '32px'}}>
         <p
           style={{
-            fontFamily: 'DM Mono',
+            fontFamily: 'Poppins, system-ui, sans-serif',
             fontSize: '0.65rem',
             letterSpacing: '0.2em',
             color: 'var(--fg-muted)',
@@ -262,7 +268,7 @@ function RecommendedProducts({products}: {products: any}) {
           You Might Also Like
         </p>
         <h2
-          style={{fontFamily: 'Bebas Neue', fontSize: '2.5rem', color: 'var(--fg)'}}
+          style={{fontFamily: 'Lora, Georgia, serif', fontSize: '2.5rem', color: 'var(--fg)'}}
         >
           More Pieces
         </h2>
@@ -378,7 +384,7 @@ function NewsletterSection() {
     >
       <p
         style={{
-          fontFamily: 'DM Mono',
+          fontFamily: 'Poppins, system-ui, sans-serif',
           fontSize: '0.7rem',
           letterSpacing: '0.2em',
           color: 'var(--accent)',
@@ -390,7 +396,7 @@ function NewsletterSection() {
       </p>
       <h2
         style={{
-          fontFamily: 'Bebas Neue',
+          fontFamily: 'Lora, Georgia, serif',
           fontSize: '3rem',
           color: 'var(--fg)',
           marginBottom: '24px',
@@ -411,8 +417,8 @@ function NewsletterSection() {
       </p>
 
       {status === 'success' ? (
-        <div style={{maxWidth: '400px', margin: '0 auto', padding: '16px', border: '1px solid var(--accent)', background: 'rgba(232,255,0,0.05)'}}>
-          <p style={{fontFamily: 'DM Mono', fontSize: '0.75rem', color: 'var(--accent)', letterSpacing: '0.05em'}}>
+        <div style={{maxWidth: '400px', margin: '0 auto', padding: '16px', border: '1px solid var(--accent)', background: 'rgba(74,85,104,0.10)'}}>
+          <p style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.75rem', color: 'var(--fg)', letterSpacing: '0.05em'}}>
             ✓ {message}
           </p>
         </div>
@@ -435,7 +441,7 @@ function NewsletterSection() {
                 borderRight: 'none',
                 color: 'var(--fg)',
                 padding: '14px 16px',
-                fontFamily: 'DM Mono, monospace',
+                fontFamily: 'Poppins, system-ui, sans-serif',
                 fontSize: '0.8rem',
                 outline: 'none',
                 opacity: status === 'loading' ? 0.6 : 1,
@@ -451,7 +457,7 @@ function NewsletterSection() {
             </button>
           </form>
           {status === 'error' && (
-            <p style={{fontFamily: 'DM Mono', fontSize: '0.7rem', color: '#ff4444', marginTop: '12px', letterSpacing: '0.05em'}}>
+            <p style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.7rem', color: '#ff4444', marginTop: '12px', letterSpacing: '0.05em'}}>
               {message}
             </p>
           )}

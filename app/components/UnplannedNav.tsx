@@ -27,9 +27,9 @@ export function UnplannedNav({cart, header, publicStoreDomain}: UnplannedNavProp
 
   return (
     <nav className={`nav${scrolled ? ' scrolled' : ''}`} role="navigation">
-      {/* Logo */}
+      {/* Logo — italic "un" + roman "planned" per brand identity v1 */}
       <NavLink to="/" className="nav-logo" prefetch="intent" end>
-        UNPLANNED
+        <em>un</em>planned
       </NavLink>
 
       {/* Desktop Links */}

@@ -62,7 +62,7 @@ function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
   return (
     <Aside type="cart" heading="YOUR BAG">
       <Suspense fallback={
-        <div style={{padding: '24px', color: 'var(--fg-muted)', fontFamily: 'DM Mono, monospace', fontSize: '0.8rem'}}>
+        <div style={{padding: '24px', color: 'var(--fg-muted)', fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.8rem'}}>
           Loading bag...
         </div>
       }>
@@ -90,13 +90,13 @@ function UnplannedFooter() {
           flexWrap: 'wrap',
           gap: '24px',
         }}>
-          {/* Brand */}
+          {/* Brand — italic "un" + roman "planned" wordmark */}
           <div>
-            <p style={{fontFamily: 'Bebas Neue, sans-serif', fontSize: '2rem', letterSpacing: '0.1em', color: 'var(--fg)', lineHeight: 1}}>
-              UNPLANNED
+            <p style={{fontFamily: 'Lora, Georgia, serif', fontSize: '2rem', fontWeight: 400, letterSpacing: '0.01em', color: 'var(--fg)', lineHeight: 1}}>
+              <em>un</em>planned
             </p>
-            <p style={{color: 'var(--fg-muted)', fontSize: '0.7rem', letterSpacing: '0.1em', marginTop: '8px'}}>
-              LIMITED RUNS. RAW CUTS. NO RESTOCKS.
+            <p style={{color: 'var(--fg-muted)', fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.62rem', fontWeight: 500, letterSpacing: '0.18em', textTransform: 'uppercase', marginTop: '10px'}}>
+              embrace the random
             </p>
           </div>
 
@@ -122,11 +122,11 @@ function UnplannedFooter() {
           flexWrap: 'wrap',
           gap: '12px',
         }}>
-          <p style={{color: 'var(--fg-muted)', fontSize: '0.65rem', letterSpacing: '0.1em'}}>
-            © {new Date().getFullYear()} UNPLANNED. ALL RIGHTS RESERVED.
+          <p style={{color: 'var(--fg-muted)', fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.6rem', fontWeight: 300, letterSpacing: '0.12em'}}>
+            © {new Date().getFullYear()} unplanned. all rights reserved.
           </p>
-          <p style={{color: 'var(--fg-muted)', fontSize: '0.65rem', letterSpacing: '0.1em'}}>
-            MADE IN INDIA 🇮🇳
+          <p style={{color: 'var(--fg-muted)', fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.6rem', fontWeight: 300, letterSpacing: '0.12em'}}>
+            made in india 🇮🇳
           </p>
         </div>
       </div>

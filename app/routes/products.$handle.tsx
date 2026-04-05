@@ -1,4 +1,4 @@
-import {useState, useEffect, useCallback} from 'react';
+import {useState, useEffect, useCallback, useRef} from 'react';
 import {useLoaderData, Link} from 'react-router';
 import {
   getSelectedProductOptions,
@@ -110,39 +110,48 @@ export default function ProductPage() {
 
         {/* ── LEFT: Gallery ── */}
         <div>
-          {/* Main Image */}
+          {/* ── Product Video — model walkthrough
+               Replace `src` with your Shopify product video metafield URL or CDN link.
+               This section auto-hides if no video src is available in production. ── */}
+          <ProductVideo
+            src={product.productVideo?.value ?? null}
+            title={product.title}
+          />
+
+          {/* Main Still Image */}
           <div style={{position: 'relative', aspectRatio: '4/5', overflow: 'hidden', background: 'var(--card)', marginBottom: '8px'}}>
             {activeImage ? (
               <Image
                 data={activeImage}
                 alt={activeImage.altText || product.title}
                 loading="eager"
-                style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'saturate(0.3) contrast(1.1)', transition: 'filter 0.3s'}}
+                style={{width: '100%', height: '100%', objectFit: 'cover', transition: 'opacity 0.3s'}}
               />
             ) : (
-              <div style={{width: '100%', height: '100%', background: 'linear-gradient(135deg,#141414,#1c1c1c)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-                <span style={{fontFamily: 'Bebas Neue', fontSize: '4rem', color: '#1e1e1e'}}>{product.title}</span>
+              <div style={{width: '100%', height: '100%', background: 'var(--card)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                <span style={{fontFamily: 'Lora, Georgia, serif', fontSize: '3rem', fontWeight: 400, color: 'rgba(212,196,160,0.15)'}}>{product.title}</span>
               </div>
             )}
           </div>
 
           {/* Thumbnails */}
           {allImages.length > 1 && (
-            <div style={{display: 'flex', gap: '4px', overflowX: 'auto'}}>
+            <div style={{display: 'flex', gap: '4px', overflowX: 'auto', paddingBottom: '4px'}}>
               {allImages.map((img: any, i: number) => (
                 <button
                   key={img.id || i}
                   onClick={() => setActiveImgIdx(i)}
                   style={{
                     width: '72px', height: '90px', flexShrink: 0, overflow: 'hidden',
-                    border: `1px solid ${activeImgIdx === i ? 'var(--accent)' : 'var(--border)'}`,
+                    border: `1px solid ${activeImgIdx === i ? 'var(--fg)' : 'var(--border)'}`,
                     background: 'none', padding: 0, cursor: 'pointer',
+                    transition: 'border-color 0.2s',
                   }}
                 >
                   <Image
                     data={img}
                     alt={img.altText || ''}
-                    style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'saturate(0.3) contrast(1.1)'}}
+                    style={{width: '100%', height: '100%', objectFit: 'cover'}}
                   />
                 </button>
               ))}
@@ -153,7 +162,7 @@ export default function ProductPage() {
         {/* ── RIGHT: Product Info ── */}
         <div style={{position: 'sticky', top: '100px'}}>
           {/* Breadcrumb */}
-          <div style={{fontFamily: 'DM Mono', fontSize: '0.6rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--fg-muted)', marginBottom: '20px'}}>
+          <div style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.6rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--fg-muted)', marginBottom: '20px'}}>
             <Link to="/collections/all" style={{color: 'var(--fg-muted)', textDecoration: 'none'}}>All</Link>
             {' / '}
             <span style={{color: 'var(--fg)'}}>
@@ -162,32 +171,32 @@ export default function ProductPage() {
           </div>
 
           {/* Title + Price */}
-          <h1 style={{fontFamily: 'Bebas Neue', fontSize: '2.2rem', letterSpacing: '0.05em', color: 'var(--fg)', lineHeight: 0.95, marginBottom: '16px'}}>
+          <h1 style={{fontFamily: 'Lora, Georgia, serif', fontSize: '2.2rem', fontWeight: 400, letterSpacing: '0.02em', color: 'var(--fg)', lineHeight: 1.1, marginBottom: '16px'}}>
             {product.title}
           </h1>
 
-          <div style={{fontFamily: 'Bebas Neue', fontSize: '1.6rem', color: 'var(--fg)', letterSpacing: '0.03em', marginBottom: '8px', display: 'flex', alignItems: 'baseline', gap: '12px'}}>
+          <div style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '1.5rem', fontWeight: 400, color: 'var(--fg)', letterSpacing: '0.01em', marginBottom: '8px', display: 'flex', alignItems: 'baseline', gap: '12px'}}>
             <Money data={selectedVariant?.price} />
             {selectedVariant?.compareAtPrice && (
-              <span style={{fontFamily: 'DM Mono', fontSize: '0.8rem', color: 'var(--fg-muted)', textDecoration: 'line-through'}}>
+              <span style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.8rem', color: 'var(--fg-muted)', textDecoration: 'line-through'}}>
                 <Money data={selectedVariant.compareAtPrice} />
               </span>
             )}
           </div>
 
           {/* Stock status */}
-          <div style={{fontFamily: 'DM Mono', fontSize: '0.65rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: isAvailable ? 'var(--accent)' : '#ff4444', marginBottom: '28px'}}>
+          <div style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.65rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: isAvailable ? 'var(--fg)' : '#ff6b6b', marginBottom: '28px'}}>
             {isAvailable ? '● In Stock' : '○ Sold Out'}
           </div>
 
           {/* Product Options (Size, Color, etc.) */}
           {productOptions.map((option) => (
             <div key={option.name} style={{marginBottom: '24px'}}>
-              <div style={{fontFamily: 'DM Mono', fontSize: '0.65rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--fg-muted)', marginBottom: '10px'}}>
+              <div style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.65rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--fg-muted)', marginBottom: '10px'}}>
                 {option.name}
                 {option.name.toLowerCase() === 'size' && (
                   <button
-                    style={{background: 'none', border: 'none', color: 'var(--accent)', fontFamily: 'DM Mono', fontSize: '0.6rem', letterSpacing: '0.1em', cursor: 'pointer', marginLeft: '12px', textDecoration: 'underline'}}
+                    style={{background: 'none', border: 'none', color: 'var(--fg-muted)', fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.6rem', letterSpacing: '0.1em', cursor: 'pointer', marginLeft: '12px', textDecoration: 'underline'}}
                     onClick={() => {/* TODO: open size guide modal */}}
                   >
                     Size Guide
@@ -210,8 +219,8 @@ export default function ProductPage() {
                         style={{
                           width: '32px', height: '32px', borderRadius: '50%',
                           background: value.swatch?.color || '#666',
-                          border: `2px solid ${isSelected ? 'var(--accent)' : 'transparent'}`,
-                          outline: isSelected ? '1px solid var(--accent)' : '1px solid var(--border)',
+                          border: `2px solid ${isSelected ? 'var(--fg)' : 'transparent'}`,
+                          outline: isSelected ? '1px solid var(--fg)' : '1px solid var(--border)',
                           outlineOffset: '2px',
                           cursor: isUnavailable ? 'not-allowed' : 'pointer',
                           opacity: isUnavailable ? 0.3 : 1,
@@ -238,10 +247,10 @@ export default function ProductPage() {
                         style={{
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           width: '44px', height: '44px',
-                          border: `1px solid ${isSelected ? 'var(--accent)' : isUnavailable ? '#1a1a1a' : 'var(--border)'}`,
-                          background: isSelected ? 'rgba(232,255,0,0.08)' : 'none',
-                          color: isSelected ? 'var(--accent)' : isUnavailable ? 'var(--fg-muted)' : 'var(--fg)',
-                          fontFamily: 'DM Mono', fontSize: '0.7rem',
+                          border: `1px solid ${isSelected ? 'var(--fg)' : isUnavailable ? 'rgba(212,196,160,0.08)' : 'var(--border)'}`,
+                          background: isSelected ? 'rgba(212,196,160,0.12)' : 'none',
+                          color: isSelected ? 'var(--fg)' : isUnavailable ? 'var(--fg-muted)' : 'var(--fg)',
+                          fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.7rem',
                           textDecoration: isUnavailable ? 'line-through' : 'none',
                           opacity: isUnavailable ? 0.4 : 1,
                           cursor: isUnavailable ? 'not-allowed' : 'pointer',
@@ -266,10 +275,10 @@ export default function ProductPage() {
               lines={isAvailable ? [{merchandiseId: selectedVariant.id, quantity: 1}] : []}
               onClick={handleAddToCart}
               style={{
-                width: '100%', background: isAvailable ? 'var(--accent)' : 'var(--border)',
-                color: isAvailable ? '#000' : 'var(--fg-muted)',
+                width: '100%', background: isAvailable ? 'var(--fg)' : 'var(--border)',
+                color: isAvailable ? 'var(--bg)' : 'var(--fg-muted)',
                 border: 'none', padding: '16px 32px',
-                fontFamily: 'DM Mono', fontSize: '0.8rem', fontWeight: 500,
+                fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.8rem', fontWeight: 500,
                 letterSpacing: '0.15em', textTransform: 'uppercase',
                 cursor: isAvailable ? 'pointer' : 'not-allowed',
                 transition: 'background 0.2s',
@@ -280,9 +289,9 @@ export default function ProductPage() {
           </div>
 
           {/* Shipping note */}
-          <div style={{fontFamily: 'DM Mono', fontSize: '0.65rem', color: 'var(--fg-muted)', letterSpacing: '0.05em', marginBottom: '32px', display: 'flex', gap: '6px', alignItems: 'center'}}>
-            <span style={{color: 'var(--accent)'}}>✓</span>
-            Free shipping on orders above ₹2,000 · <Link to="/returns" style={{color: 'var(--accent)', textDecoration: 'none'}}>7-day returns</Link>
+          <div style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.65rem', color: 'var(--fg-muted)', letterSpacing: '0.05em', marginBottom: '32px', display: 'flex', gap: '6px', alignItems: 'center'}}>
+            <span style={{color: 'var(--fg)'}}>✓</span>
+            Free shipping on orders above ₹2,000 · <Link to="/returns" style={{color: 'var(--fg-muted)', textDecoration: 'underline'}}>7-day returns</Link>
           </div>
 
           {/* Accordions */}
@@ -294,7 +303,7 @@ export default function ProductPage() {
               onToggle={id => setOpenAccordion(prev => prev === id ? null : id)}
             >
               <div
-                style={{fontFamily: 'DM Mono', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 1.9}}
+                style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 1.9}}
                 dangerouslySetInnerHTML={{__html: product.descriptionHtml || product.description || 'No description available.'}}
               />
             </ProductAccordion>
@@ -306,7 +315,7 @@ export default function ProductPage() {
                 open={openAccordion === 'details'}
                 onToggle={id => setOpenAccordion(prev => prev === id ? null : id)}
               >
-                <ul style={{listStyle: 'none', padding: 0, margin: 0, fontFamily: 'DM Mono', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 2}}>
+                <ul style={{listStyle: 'none', padding: 0, margin: 0, fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 2}}>
                   {product.fabricWeight?.value && <li>Fabric Weight: {product.fabricWeight.value}</li>}
                   {product.fitType?.value && <li>Fit: {product.fitType.value}</li>}
                   <li>Vendor: {product.vendor}</li>
@@ -322,11 +331,11 @@ export default function ProductPage() {
               onToggle={id => setOpenAccordion(prev => prev === id ? null : id)}
             >
               {product.careInstructions?.value ? (
-                <p style={{fontFamily: 'DM Mono', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 1.9}}>
+                <p style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 1.9}}>
                   {product.careInstructions.value}
                 </p>
               ) : (
-                <ul style={{listStyle: 'none', padding: 0, margin: 0, fontFamily: 'DM Mono', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 2}}>
+                <ul style={{listStyle: 'none', padding: 0, margin: 0, fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 2}}>
                   <li>Machine wash cold, gentle cycle</li>
                   <li>Do not bleach</li>
                   <li>Tumble dry low or hang dry</li>
@@ -341,7 +350,7 @@ export default function ProductPage() {
               open={openAccordion === 'shipping'}
               onToggle={id => setOpenAccordion(prev => prev === id ? null : id)}
             >
-              <ul style={{listStyle: 'none', padding: 0, margin: 0, fontFamily: 'DM Mono', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 2}}>
+              <ul style={{listStyle: 'none', padding: 0, margin: 0, fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.75rem', color: 'var(--fg-muted)', lineHeight: 2}}>
                 <li>Standard delivery: 2–3 business days</li>
                 <li>Express delivery: Next business day (₹199)</li>
                 <li>Free shipping on orders ≥ ₹2,000</li>
@@ -369,6 +378,98 @@ export default function ProductPage() {
   );
 }
 
+/* ── Product Video ────────────────────────────────────────────────────────────
+ * Shows an autoplay muted looping video when `src` is provided.
+ * When null (no metafield set), shows a branded placeholder frame.
+ * To add video in Shopify Admin:
+ *   Products → [product] → Metafields → custom.product_video_url → paste MP4/video URL
+ */
+function ProductVideo({src, title}: {src: string | null; title: string}) {
+  const [playing, setPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const handlePlayToggle = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) { vid.play(); setPlaying(true); }
+    else            { vid.pause(); setPlaying(false); }
+  };
+
+  return (
+    <div style={{
+      position: 'relative', width: '100%', aspectRatio: '9/16',
+      overflow: 'hidden', background: 'var(--card)', marginBottom: '8px',
+    }}>
+      {src ? (
+        <>
+          <video
+            ref={videoRef}
+            src={src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}}
+          />
+          {/* Tap/click to pause overlay */}
+          <button
+            onClick={handlePlayToggle}
+            aria-label={playing ? 'Pause video' : 'Play video'}
+            style={{
+              position: 'absolute', inset: 0, background: 'transparent',
+              border: 'none', cursor: 'pointer', width: '100%', height: '100%',
+            }}
+          />
+        </>
+      ) : (
+        /* Placeholder when no video metafield is set */
+        <div style={{
+          width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
+          alignItems: 'center', justifyContent: 'center', gap: '16px',
+          background: 'var(--card)',
+        }}>
+          {/* Play icon */}
+          <div style={{
+            width: '64px', height: '64px', borderRadius: '50%',
+            border: '1px solid rgba(212,196,160,0.3)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <polygon points="6,4 20,12 6,20" fill="rgba(212,196,160,0.5)" />
+            </svg>
+          </div>
+          <p style={{
+            fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.6rem',
+            fontWeight: 500, letterSpacing: '0.2em', textTransform: 'uppercase',
+            color: 'rgba(212,196,160,0.35)', textAlign: 'center',
+          }}>
+            model walkthrough<br />
+            <span style={{opacity: 0.5, fontSize: '0.55rem'}}>video coming soon</span>
+          </p>
+        </div>
+      )}
+
+      {/* Bottom label pill */}
+      <div style={{
+        position: 'absolute', bottom: '16px', left: '16px',
+        background: 'rgba(29,61,47,0.8)', backdropFilter: 'blur(8px)',
+        padding: '5px 14px', borderRadius: '9999px',
+        border: '1px solid rgba(212,196,160,0.18)', pointerEvents: 'none',
+      }}>
+        <span style={{
+          fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.58rem',
+          fontWeight: 500, letterSpacing: '0.15em', textTransform: 'uppercase',
+          color: 'var(--fg)',
+        }}>
+          {src ? (playing ? '⏸ playing' : '▶ model walkthrough') : '▶ model walkthrough'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function ProductAccordion({id, title, open, onToggle, children}: {
   id: string; title: string; open: boolean;
   onToggle: (id: string) => void; children: React.ReactNode;
@@ -383,10 +484,10 @@ function ProductAccordion({id, title, open, onToggle, children}: {
           padding: '14px 0', cursor: 'pointer',
         }}
       >
-        <span style={{fontFamily: 'DM Mono', fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg)'}}>
+        <span style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--fg)'}}>
           {title}
         </span>
-        <span style={{color: 'var(--accent)', fontSize: '1rem', fontFamily: 'DM Mono', transform: open ? 'rotate(45deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0}}>
+        <span style={{color: 'var(--fg-muted)', fontSize: '1rem', fontFamily: 'Poppins, system-ui, sans-serif', transform: open ? 'rotate(45deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0}}>
           +
         </span>
       </button>
@@ -440,6 +541,7 @@ const PRODUCT_QUERY = `#graphql
       fabricWeight: metafield(namespace: "custom", key: "fabric_weight") { value }
       fitType: metafield(namespace: "custom", key: "fit_type") { value }
       careInstructions: metafield(namespace: "custom", key: "care_instructions") { value }
+      productVideo: metafield(namespace: "custom", key: "product_video_url") { value }
       options {
         name
         optionValues {

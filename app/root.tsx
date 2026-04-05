@@ -43,10 +43,10 @@ export function links() {
     // Google Fonts preconnect
     {rel: 'preconnect', href: 'https://fonts.googleapis.com'},
     {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' as const},
-    // Load DM Mono + Bebas Neue from Google Fonts
+    // Load Lora + Poppins from Google Fonts — aligned with brand identity v1
     {
       rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap',
+      href: 'https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap',
     },
     {rel: 'icon', type: 'image/svg+xml', href: favicon},
   ];
@@ -205,10 +205,10 @@ export function ErrorBoundary() {
   }
 
   return (
-    <div style={{padding: '2rem', textAlign: 'center', color: '#f0ede6', background: '#080808', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
-      <h1 style={{fontFamily: 'Bebas Neue, sans-serif', fontSize: '4rem', letterSpacing: '0.1em', color: '#e8ff00'}}>{errorStatus}</h1>
-      <p style={{fontFamily: 'DM Mono, monospace', fontSize: '0.85rem', color: '#6b6b6b', marginTop: '1rem'}}>{errorMessage}</p>
-      <a href="/" style={{marginTop: '2rem', color: '#e8ff00', textDecoration: 'underline', fontFamily: 'DM Mono, monospace', fontSize: '0.75rem', letterSpacing: '0.1em'}}>← GO HOME</a>
+    <div style={{padding: '2rem', textAlign: 'center', color: '#D4C4A0', background: '#1D3D2F', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
+      <h1 style={{fontFamily: 'Lora, Georgia, serif', fontSize: '4rem', fontWeight: 400, letterSpacing: '0.05em', color: '#D4C4A0'}}>{errorStatus}</h1>
+      <p style={{fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.8rem', fontWeight: 300, color: '#8a7e68', marginTop: '1rem'}}>{errorMessage}</p>
+      <a href="/" style={{marginTop: '2rem', color: '#D4C4A0', textDecoration: 'underline', fontFamily: 'Poppins, system-ui, sans-serif', fontSize: '0.7rem', letterSpacing: '0.1em'}}>← GO HOME</a>
     </div>
   );
 }

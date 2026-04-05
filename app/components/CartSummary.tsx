@@ -40,18 +40,29 @@ function CartCheckoutActions() {
         style={{
           display: 'block',
           width: '100%',
-          padding: '16px',
-          background: 'var(--accent)',
-          color: '#000',
-          fontFamily: 'DM Mono, monospace',
-          fontSize: '0.75rem',
-          fontWeight: 700,
+          padding: '14px 24px',
+          background: 'var(--fg)',
+          color: 'var(--bg)',
+          border: '1px solid var(--fg)',
+          fontFamily: 'Poppins, system-ui, sans-serif',
+          fontSize: '0.7rem',
+          fontWeight: 500,
           letterSpacing: '0.15em',
           textTransform: 'uppercase',
           textAlign: 'center',
           textDecoration: 'none',
           cursor: 'pointer',
           boxSizing: 'border-box',
+          borderRadius: '9999px',
+          transition: 'background 0.4s, color 0.4s',
+        }}
+        onMouseEnter={e => {
+          (e.currentTarget as HTMLElement).style.background = 'transparent';
+          (e.currentTarget as HTMLElement).style.color = 'var(--fg)';
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget as HTMLElement).style.background = 'var(--fg)';
+          (e.currentTarget as HTMLElement).style.color = 'var(--bg)';
         }}
       >
         Continue to Checkout →
